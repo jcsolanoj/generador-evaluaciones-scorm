@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Evaluación SCORM</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <header id="examTopbar" class="topbar hidden">
+    <div class="topbar-inner">
+      <div class="top-pill">Pregunta <strong id="lblProgress">1 / 10</strong></div>
+      <div class="top-pill">Transcurrido: <strong id="lblElapsed">00:00</strong></div>
+      <div id="pillRemaining" class="top-pill">Restante: <strong id="lblRemaining">30:00</strong></div>
+      <div id="pillAlerts" class="top-pill">Alertas: <strong id="lblAlerts">0 / 2</strong></div>
+    </div>
+    <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+  </header>
+
+  <main class="container">
+    <section id="viewWelcome" class="card">
+      <div class="hero-header">
+        <div class="hero-badge" id="lblCourseBadge">Evaluación SCORM 1.2</div>
+        <h1 id="lblExamTitle">Evaluación Académica</h1>
+        <p class="hero-sub">Duración / Horario: <strong id="lblSchedule">30 minutos</strong></p>
+      </div>
+      <div class="card-body">
+        <div class="specs-grid">
+          <div class="spec-box"><div class="spec-label">Preguntas</div><div class="spec-value" id="specQuestions">10</div></div>
+          <div class="spec-box"><div class="spec-label">Calificación</div><div class="spec-value" id="specScore">10.00 pts</div></div>
+          <div class="spec-box"><div class="spec-label">Tiempo límite</div><div class="spec-value" id="specDuration">30 minutos</div></div>
+          <div class="spec-box"><div class="spec-label">Navegación</div><div class="spec-value" id="specNav">Secuencial</div></div>
+        </div>
+
+        <div class="rules-box">
+          <h3>Normas de seguridad e integridad académica</h3>
+          <ul>
+            <li>La evaluación se abrirá en <strong>pantalla completa</strong> (donde esté soportado). Mantente dentro de la evaluación sin cambiar de pestaña o aplicación.</li>
+            <li>Está bloqueado <strong>copiar texto, clic derecho, imprimir o abrir la consola</strong>.</li>
+            <li>Se permiten máximo <strong id="lblMaxWarningsRule">2</strong> advertencias; a la infracción #<strong id="lblMaxWarningsNext">3</strong> se cerrará y enviará automáticamente con lo respondido.</li>
+            <li>Las preguntas compuestas (varias correctas, emparejar y completar) otorgan <strong>puntaje parcial</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="student-box">
+          <div class="spec-label">Identificación del estudiante</div>
+          <div class="student-row">
+            <div class="field">
+              <label for="inpStudentName">Apellidos y Nombres</label>
+              <input id="inpStudentName" type="text" placeholder="Ej. Pérez, Juan" />
+            </div>
+            <div class="field">
+              <label for="inpStudentId">ID / Correo institucional</label>
+              <input id="inpStudentId" type="text" placeholder="Ej. estudiante@institucion.edu" />
+            </div>
+          </div>
+        </div>
+
+        <button id="btnStartExam" class="btn btn-primary btn-lg" type="button">Iniciar Evaluación</button>
+      </div>
+    </section>
+
+    <section id="viewExam" class="card hidden">
+      <div class="card-body">
+        <div class="q-header">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <span id="lblTopic" class="q-topic">Tema</span>
+            <span id="lblDiffBadge" class="q-diff">MEDIA</span>
+          </div>
+          <span id="lblQPoints" class="q-points">Valor: 0.50 pts</span>
+        </div>
+
+        <div class="q-canvas-box"><canvas id="questionCanvas"></canvas></div>
+        <div id="questionVisual" class="q-visual-box hidden"></div>
+        <div id="typeHint" class="multi-hint hidden"></div>
+        <div id="optionsContainer" class="options-list"></div>
+
+        <div class="q-footer">
+          <span class="seq-note">Verifica tu respuesta antes de confirmar; no podrás volver atrás.</span>
+          <div class="q-actions">
+            <button id="btnNext" class="btn btn-primary" type="button" disabled>Confirmar y Continuar →</button>
+            <button id="btnFinishEarly" class="btn btn-outline-danger" type="button">Finalizar y entregar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="viewResults" class="card hidden">
+      <div class="hero-header">
+        <div class="hero-badge">Evaluación Finalizada</div>
+        <h1>Resumen de Resultados</h1>
+        <p class="hero-sub">Estudiante: <strong id="resStudent">—</strong> • Comprobante: <strong id="resReceipt">—</strong></p>
+      </div>
+      <div class="card-body">
+        <div class="score-banner">
+          <div>
+            <div class="spec-label">Calificación obtenida</div>
+            <div class="score-big" id="resScore">0.00 <span>/ 10.00</span></div>
+            <div style="margin-top:4px;font-size:13.5px;color:#475569;">
+              Aciertos completos: <strong id="resCorrect">0</strong> • Tiempo: <strong id="resDuration">00:00</strong>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div id="resStatusBadge" class="status-badge badge-ok">COMPLETADO</div>
+            <div id="resSyncInfo" style="margin-top:8px;font-size:12.5px;color:#475569;"></div>
+          </div>
+        </div>
+
+        <div id="resAlertsBox" class="rules-box hidden" style="background:#fef2f2;border-color:#fca5a5;border-left-color:#dc2626;">
+          <h3 style="color:#991b1b;">Bitácora de alertas registradas</h3>
+          <div id="resAlertsList" style="font-size:13px;"></div>
+        </div>
+
+        <div id="reviewSection">
+          <h3 style="margin:0 0 10px;font-size:16px;color:#0f172a;">Detalle de aciertos, parciales y errores</h3>
+          <div style="overflow-x:auto;">
+            <table class="review-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Tema</th>
+                  <th>Pregunta</th>
+                  <th>Tu respuesta</th>
+                  <th>Respuesta correcta</th>
+                  <th>Puntaje</th>
+                </tr>
+              </thead>
+              <tbody id="reviewBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="finishModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="border-color:#d97706;">
+      <div class="modal-icon">📤</div>
+      <h2 style="color:#b45309;">¿Finalizar evaluación ahora?</h2>
+      <p id="finishModalMsg"></p>
+      <div class="modal-actions">
+        <button id="btnCancelFinish" class="btn btn-secondary" type="button">Cancelar, seguir respondiendo</button>
+        <button id="btnConfirmFinish" class="btn btn-danger" type="button">Sí, finalizar y enviar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="alertModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-icon">⚠️</div>
+      <h2 id="modalTitle">Advertencia de Seguridad</h2>
+      <p id="modalMsg"></p>
+      <button id="btnAckAlert" class="btn btn-danger" type="button">Entendido, regresar al examen</button>
+    </div>
+  </div>
+
+  <script src="js/exam_data.js"></script>
+  <script src="js/scorm_api.js"></script>
+  <script src="js/anticheat.js"></script>
+  <script src="js/universal_engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
