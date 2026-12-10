@@ -31,6 +31,9 @@
         pill.className = "pill pill-err";
         pill.textContent = "Falta GEMINI_API_KEY";
       }
+      if (d.default_sheets_url && $("inpSheetsUrl") && !$("inpSheetsUrl").value.trim()) {
+        $("inpSheetsUrl").value = d.default_sheets_url;
+      }
     } catch {
       $("apiStatusPill").textContent = "Servidor desconectado";
     }

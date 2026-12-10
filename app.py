@@ -63,6 +63,7 @@ def health() -> Dict[str, Any]:
     return {
         "ok": True,
         "has_gemini_key": bool(os.environ.get("GEMINI_API_KEY")),
+        "default_sheets_url": os.environ.get("DEFAULT_SHEETS_URL", "").strip(),
         "models": ai_generator.AVAILABLE_MODELS,
     }
 
